@@ -59,6 +59,19 @@ def summarize_question(question: str, chunks, model: str):
         context_parts.append(f"--- Passage {i+1} (Source File: {c.source}) ---\n{c.text}")
     context = "\n\n".join(context_parts)
     
+    # Run a quick binary classification check to see if the question is related and answerable
+    class_system_prompt = (
+        "You are a strict classifier. "
+        "Reply with exactly 'Yes' if the provided context contains information that can answer the question. "
+        "Reply with exactly 'No' if the question is unrelated to the context, is about general knowledge not in the text, or cannot be answered using the text. "
+        "Do NOT reply with anything other than 'Yes' or 'No'."
+    )
+    class_prompt = f"Context:\n{context}\n\nQuestion: {question}\n\nAnswer 'Yes' or 'No':"
+    class_resp = _chat(model, class_prompt, system=class_system_prompt).strip().lower()
+    
+    if "yes" not in class_resp:
+        return "This question does not belong to the provided documents."
+    
     system_prompt = (
         "You are a precise academic assistant. You must answer relying ONLY on the provided context. "
         "Do NOT change variables (such as 'i' to 'n'). Copy formulas character-for-character from the text. "
