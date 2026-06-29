@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholar Minds - AI Research Assistant</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-header">
+                <div class="brand-logo-container">
+                    <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div class="brand-titles">
+                    <div class="brand-name">Scholar Minds</div>
+                    <div class="brand-subtitle">AI Research Assistant</div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-page="home">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span>Home</span>
+                </button>
+                <button class="nav-item" data-page="ask">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span>Ask a Question</span>
+                </button>
+                <button class="nav-item" data-page="upload">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Upload Papers</span>
+                </button>
+                <button class="nav-item" data-page="library">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>My Library</span>
+                </button>
+                <button class="nav-item" data-page="saved">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.371 1.24.588 1.81l-3.97 2.883a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.883a1 1 0 00-1.18 0l-3.97 2.883c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118l-3.97-2.883c-.783-.57-.372-1.81.588-1.81h4.906a1 1 0 00.95-.69l1.519-4.674z" />
+                    </svg>
+                    <span>Saved Chats</span>
+                </button>
+                <button class="nav-item" data-page="about">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>About</span>
+                </button>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div>Made by</div>
+                <div class="team-signature">Scholar Minds Team</div>
+            </footer>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- PAGE: HOME -->
+            <section id="page-home" class="page-section active">
+                <div class="welcome-hero">
+                    <div class="hero-logo">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="36" height="36">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <h1>Welcome to Scholar Minds</h1>
+                    <p>Ask questions, get insights, and explore research papers with AI.</p>
+                </div>
+
+                <div class="search-container">
+                    <p class="search-label">Ask anything about your research</p>
+                    <div class="search-bar">
+                        <input type="text" id="home-search-input" placeholder="e.g., What is RAG in NLP?">
+                        <button id="home-ask-btn" class="btn btn-primary">Ask</button>
+                    </div>
+                </div>
+
+                <div class="example-questions-container">
+                    <p class="example-label">Try example questions:</p>
+                    <div class="example-grid">
+                        <button class="example-btn" data-question="What are the key findings of this research paper?">What are the key findings of this research paper?</button>
+                        <button class="example-btn" data-question="Summarize this paper">Summarize this paper</button>
+                        <button class="example-btn" data-question="Which methodology is used in this paper?">Which methodology is used in this paper?</button>
+                    </div>
+                </div>
+
+                <div class="recent-papers-section">
+                    <h2>Your Recent Papers</h2>
+                    <div id="recent-papers-grid" class="recent-papers-grid">
+                        <!-- Dynamically filled or shows empty state -->
+                    </div>
+                </div>
+
+                <div class="features-highlight-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon-container bg-indigo">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <h3>Smart Search</h3>
+                            <p>Search across papers using natural language.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon-container bg-emerald">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <h3>Summarize</h3>
+                            <p>Get concise summaries of complex papers.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon-container bg-purple">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <h3>Chat with Papers</h3>
+                            <p>Ask questions and get answers with citations.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: ASK A QUESTION -->
+            <section id="page-ask" class="page-section">
+                <div class="page-header">
+                    <div class="page-header-icon bg-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Ask a Question</h1>
+                        <p class="subtitle">Ask anything about your uploaded research papers. Answers include citations.</p>
+                    </div>
+                </div>
+
+                <div class="paper-selector-container">
+                    <label for="paper-select">Select target paper for Q&A:</label>
+                    <select id="paper-select" class="form-select">
+                        <option value="">All Papers</option>
+                    </select>
+                </div>
+
+                <div class="chat-container">
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Chat history renders here -->
+                        <div class="chat-empty-state">
+                            <div class="empty-icon-container">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <h3>Start a Conversation</h3>
+                            <p>Type your question below to get AI-powered answers from your research papers.</p>
+                        </div>
+                    </div>
+
+                    <div id="query-loader" class="query-loader hidden">
+                        <div class="spinner"></div>
+                        <span>Searching papers and generating answer...</span>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Type your question here...">
+                        <button id="chat-send-btn" class="btn btn-primary">Ask</button>
+                    </div>
+
+                    <div class="chat-actions">
+                        <button id="clear-chat-btn" class="btn btn-secondary">Clear Chat</button>
+                        <button id="save-chat-btn" class="btn btn-secondary">Save Chat</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: UPLOAD PAPERS -->
+            <section id="page-upload" class="page-section">
+                <div class="page-header">
+                    <div class="page-header-icon bg-emerald">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Upload Papers</h1>
+                        <p class="subtitle">Upload research paper PDFs to build your knowledge base. Papers are parsed, chunked, and indexed for Q&A.</p>
+                    </div>
+                </div>
+
+                <div class="upload-dropzone" id="upload-dropzone">
+                    <input type="file" id="file-input" accept=".pdf" multiple class="hidden-file-input">
+                    <div class="dropzone-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48" class="upload-arrow-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <h3>Drag & drop PDF files here</h3>
+                        <p>or click to browse from your device</p>
+                    </div>
+                </div>
+
+                <div id="upload-progress-list" class="upload-progress-list">
+                    <!-- Uploading states are shown here -->
+                </div>
+
+                <div class="indexed-papers-section">
+                    <h2>Indexed Papers</h2>
+                    <div id="indexed-papers-list" class="indexed-papers-list">
+                        <!-- Indexed papers populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: MY LIBRARY -->
+            <section id="page-library" class="page-section">
+                <div class="page-header">
+                    <div class="page-header-icon bg-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>My Library</h1>
+                        <p class="subtitle">All your uploaded research papers in one place.</p>
+                    </div>
+                </div>
+
+                <div class="library-stats-row">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Papers</span>
+                        <span id="stat-total-papers" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Total Chunks</span>
+                        <span id="stat-total-chunks" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Total Pages</span>
+                        <span id="stat-total-pages" class="stat-value">0</span>
+                    </div>
+                </div>
+
+                <div class="library-papers-section">
+                    <div id="library-papers-grid" class="library-papers-grid">
+                        <!-- Dynamic grid -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: SAVED CHATS -->
+            <section id="page-saved" class="page-section">
+                <div class="page-header">
+                    <div class="page-header-icon bg-amber">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.371 1.24.588 1.81l-3.97 2.883a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.883a1 1 0 00-1.18 0l-3.97 2.883c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118l-3.97-2.883c-.783-.57-.372-1.81.588-1.81h4.906a1 1 0 00.95-.69l1.519-4.674z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Saved Chats</h1>
+                        <p class="subtitle">Review your saved Q&A sessions.</p>
+                    </div>
+                </div>
+
+                <div id="saved-chats-list" class="saved-chats-list">
+                    <!-- Saved chats accordion list -->
+                </div>
+            </section>
+
+            <!-- PAGE: ABOUT -->
+            <section id="page-about" class="page-section">
+                <div class="about-hero">
+                    <div class="about-hero-logo-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <h1>Scholar Minds</h1>
+                    <p class="about-hero-sub">Offline Research Paper Q&A powered by RAG on Edge Devices</p>
+                    <div class="about-badges">
+                        <span class="about-badge">Fully Offline</span>
+                        <span class="about-badge">Edge AI</span>
+                        <span class="about-badge">RAG Pipeline</span>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-card-title-row">
+                        <div class="about-card-icon-container bg-indigo">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <h3>About the Project</h3>
+                    </div>
+                    <p class="about-desc">
+                        Scholar Minds is an AI-powered Research Paper Question-Answering system built using
+                        <span class="highlight-text">Retrieval-Augmented Generation (RAG)</span>.
+                        Upload research papers, ask questions in natural language, and get context-aware answers
+                        with citations — completely offline.
+                    </p>
+                    <p class="about-subdesc">
+                        Built for edge AI deployment using
+                        <span class="tag-badge badge-green">NVIDIA Jetson</span> +
+                        <span class="tag-badge badge-blue">Ollama</span>
+                    </p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-card-title-row">
+                        <div class="about-card-icon-container bg-purple">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <h3>How It Works</h3>
+                    </div>
+                    <div class="pipeline-grid">
+                        <div class="pipeline-card" style="border-color: rgba(59, 107, 245, 0.2);">
+                            <div class="pipeline-icon">Upload</div>
+                            <p>Drop your PDF</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(16, 185, 129, 0.2);">
+                            <div class="pipeline-icon">Extract</div>
+                            <p>Parse text & pages</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(234, 88, 12, 0.2);">
+                            <div class="pipeline-icon">Chunk</div>
+                            <p>Split into passages</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(219, 39, 119, 0.2);">
+                            <div class="pipeline-icon">Embed</div>
+                            <p>Generate vectors</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(124, 58, 237, 0.2);">
+                            <div class="pipeline-icon">Store</div>
+                            <p>Index in ChromaDB</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(16, 185, 129, 0.2);">
+                            <div class="pipeline-icon">Retrieve</div>
+                            <p>Semantic search</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(37, 99, 235, 0.2);">
+                            <div class="pipeline-icon">Generate</div>
+                            <p>LLM via Ollama</p>
+                        </div>
+                        <div class="pipeline-card" style="border-color: rgba(22, 163, 74, 0.2);">
+                            <div class="pipeline-icon">Answer</div>
+                            <p>Cited response</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-card-title-row">
+                        <div class="about-card-icon-container bg-emerald">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <h3>Tech Stack</h3>
+                    </div>
+                    <div class="tech-badges-grid">
+                        <span class="tech-tag" style="--tag-color: #3776AB; --tag-bg: #EBF5FF;">Python</span>
+                        <span class="tech-tag" style="--tag-color: #009688; --tag-bg: #E0F2F1;">FastAPI</span>
+                        <span class="tech-tag" style="--tag-color: #1A1A2E; --tag-bg: #F3F4F6;">Ollama</span>
+                        <span class="tech-tag" style="--tag-color: #FF6F00; --tag-bg: #FFF8F0;">ChromaDB</span>
+                        <span class="tech-tag" style="--tag-color: #E74C3C; --tag-bg: #FFF1F0;">PyMuPDF</span>
+                        <span class="tech-tag" style="--tag-color: #6366f1; --tag-bg: #EEF2FF;">LLaMA 3.2</span>
+                        <span class="tech-tag" style="--tag-color: #059669; --tag-bg: #ECFDF5;">Nomic Embed</span>
+                        <span class="tech-tag" style="--tag-color: #76B900; --tag-bg: #F7FEE7;">NVIDIA Jetson</span>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-card-title-row">
+                        <div class="about-card-icon-container bg-amber">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <h3>Team - Neural Ninjas</h3>
+                    </div>
+                    <div class="team-grid">
+                        <div class="team-card">
+                            <div class="team-avatar" style="background: linear-gradient(135deg, #3B6BF5, #6366f1)">SO</div>
+                            <div class="team-name">Shreyash Omar</div>
+                            <div class="team-role">Developer</div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-avatar" style="background: linear-gradient(135deg, #10B981, #059669)">AS</div>
+                            <div class="team-name">Aniket Sahu</div>
+                            <div class="team-role">Developer</div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-avatar" style="background: linear-gradient(135deg, #F59E0B, #EA580C)">PP</div>
+                            <div class="team-name">Priyansh Pandey</div>
+                            <div class="team-role">Developer</div>
+                        </div>
+                        <div class="team-card">
+                            <div class="team-avatar" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED)">DS</div>
+                            <div class="team-name">Devansh Shukla</div>
+                            <div class="team-role">Developer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="about-footer">
+                    <div class="footer-divider"></div>
+                    <p>Scholar Minds Assistant is licensed under the MIT License</p>
+                </footer>
+            </section>
+        </main>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>
