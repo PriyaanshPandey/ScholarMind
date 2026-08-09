@@ -12,22 +12,14 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
     host = os.getenv("OLLAMA_HOST", "http://172.17.0.1:11434")
     client = ollama.Client(host=host)
     
+    # Jetson ARM64 memory optimization: Force CPU mode and 2k context window
+    options = {"num_gpu": 0, "num_ctx": 2048}
+    
     try:
-        resp = client.chat(model=model, messages=messages)
+        resp = client.chat(model=model, messages=messages, options=options)
         return resp["message"]["content"].strip()
     except Exception as e:
         err_str = str(e).lower()
-        
-        # If CUDA VRAM allocation failed on Jetson, retry with CPU mode (num_gpu=0)
-        if "cuda" in err_str or "unable to allocate" in err_str or "vram" in err_str or "out of memory" in err_str:
-            print(f"CUDA VRAM full ({e}). Retrying with CPU mode (num_gpu=0)...")
-            try:
-                resp = client.chat(model=model, messages=messages, options={"num_gpu": 0})
-                return resp["message"]["content"].strip()
-            except Exception as e_cpu:
-                print(f"CPU fallback also failed: {e_cpu}")
-                raise e_cpu
-                
         if "not found" in err_str or "404" in err_str:
             try:
                 models_res = client.list()
@@ -36,10 +28,7 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
                 if chat_models:
                     fallback_model = chat_models[0]
                     print(f"Model '{model}' not found. Falling back to '{fallback_model}'.")
-                    try:
-                        resp = client.chat(model=fallback_model, messages=messages)
-                    except Exception:
-                        resp = client.chat(model=fallback_model, messages=messages, options={"num_gpu": 0})
+                    resp = client.chat(model=fallback_model, messages=messages, options=options)
                     return resp["message"]["content"].strip()
             except Exception:
                 pass
