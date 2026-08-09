@@ -1,8 +1,6 @@
 import os
 from typing import List
 
-os.environ.setdefault("OLLAMA_HOST", "http://172.17.0.1:11434")
-
 import ollama
 
 
@@ -11,11 +9,13 @@ class EmbeddingsManager:
 
     def __init__(self, model_name: str = "nomic-embed-text"):
         self.model_name = model_name
+        host = os.getenv("OLLAMA_HOST", "http://172.17.0.1:11434")
+        self.client = ollama.Client(host=host)
 
     def get_embeddings(self, texts: List[str]) -> List[List[float]]:
         embeddings: List[List[float]] = []
         for text in texts:
-            resp = ollama.embeddings(model=self.model_name, prompt=text)
+            resp = self.client.embeddings(model=self.model_name, prompt=text)
             embeddings.append(resp["embedding"])
         return embeddings
 

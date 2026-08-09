@@ -1,8 +1,6 @@
 import os
 import re
 
-os.environ.setdefault("OLLAMA_HOST", "http://172.17.0.1:11434")
-
 import ollama
 
 
@@ -11,7 +9,9 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
-    resp = ollama.chat(model=model, messages=messages)
+    host = os.getenv("OLLAMA_HOST", "http://172.17.0.1:11434")
+    client = ollama.Client(host=host)
+    resp = client.chat(model=model, messages=messages)
     return resp["message"]["content"].strip()
 
 
