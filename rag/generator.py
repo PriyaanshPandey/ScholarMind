@@ -17,16 +17,29 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
         return resp["message"]["content"].strip()
     except Exception as e:
         err_str = str(e).lower()
+        
+        # If CUDA VRAM allocation failed on Jetson, retry with CPU mode (num_gpu=0)
+        if "cuda" in err_str or "unable to allocate" in err_str or "vram" in err_str or "out of memory" in err_str:
+            print(f"CUDA VRAM full ({e}). Retrying with CPU mode (num_gpu=0)...")
+            try:
+                resp = client.chat(model=model, messages=messages, options={"num_gpu": 0})
+                return resp["message"]["content"].strip()
+            except Exception as e_cpu:
+                print(f"CPU fallback also failed: {e_cpu}")
+                raise e_cpu
+                
         if "not found" in err_str or "404" in err_str:
             try:
                 models_res = client.list()
                 available = [m.get("model") or m.get("name") for m in models_res.get("models", [])]
-                # Filter out embedding models
                 chat_models = [m for m in available if "embed" not in m.lower()]
                 if chat_models:
                     fallback_model = chat_models[0]
                     print(f"Model '{model}' not found. Falling back to '{fallback_model}'.")
-                    resp = client.chat(model=fallback_model, messages=messages)
+                    try:
+                        resp = client.chat(model=fallback_model, messages=messages)
+                    except Exception:
+                        resp = client.chat(model=fallback_model, messages=messages, options={"num_gpu": 0})
                     return resp["message"]["content"].strip()
             except Exception:
                 pass
