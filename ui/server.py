@@ -206,7 +206,8 @@ def query_rag():
         answer = summarize_question(question, chunks, model=model)
         return jsonify({"answer": answer})
     except Exception as e:
-        return str(e), 500
+        print(f"Error in query_rag: {e}")
+        return jsonify({"answer": f"AI Error: {str(e)}. Please pull the model in Ollama."})
 
 # API: Saved chats management
 @app.route("/api/chats", methods=["GET"])
