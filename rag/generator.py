@@ -1,4 +1,8 @@
+import os
 import re
+
+os.environ.setdefault("OLLAMA_HOST", "http://172.17.0.1:11434")
+
 import ollama
 
 

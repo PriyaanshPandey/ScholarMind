@@ -1,5 +1,10 @@
 import os
 import sys
+
+# Disable ChromaDB telemetry to prevent network hanging on Jetson
+os.environ.setdefault("ANONYMOUS_TELEMETRY", "False")
+os.environ.setdefault("OLLAMA_HOST", "http://172.17.0.1:11434")
+
 import json
 from datetime import datetime
 from pathlib import Path
