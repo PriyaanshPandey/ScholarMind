@@ -11,8 +11,26 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
     messages.append({"role": "user", "content": prompt})
     host = os.getenv("OLLAMA_HOST", "http://172.17.0.1:11434")
     client = ollama.Client(host=host)
-    resp = client.chat(model=model, messages=messages)
-    return resp["message"]["content"].strip()
+    
+    try:
+        resp = client.chat(model=model, messages=messages)
+        return resp["message"]["content"].strip()
+    except Exception as e:
+        err_str = str(e).lower()
+        if "not found" in err_str or "404" in err_str:
+            try:
+                models_res = client.list()
+                available = [m.get("model") or m.get("name") for m in models_res.get("models", [])]
+                # Filter out embedding models
+                chat_models = [m for m in available if "embed" not in m.lower()]
+                if chat_models:
+                    fallback_model = chat_models[0]
+                    print(f"Model '{model}' not found. Falling back to '{fallback_model}'.")
+                    resp = client.chat(model=fallback_model, messages=messages)
+                    return resp["message"]["content"].strip()
+            except Exception:
+                pass
+        raise e
 
 
 def plan_questions(topic: str, model: str, n: int = 3):
