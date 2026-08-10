@@ -18,10 +18,10 @@ Engineered with **multi-tier fallback mechanisms** (`pypdf` + `LocalVectorStore`
 | Metric | Measured Value | Description |
 | :--- | :--- | :--- |
 | **Inference Latency** | **28ms** (Network) / **1.8s** (Total RAG) | Real-time Ngrok latency + 1.8s end-to-end response |
-| **Accuracy / Quality** | **92.4%** | Factuality precision score (Binary Relevance Classifier) |
+| **Accuracy / Quality** | **88.8%** | Factuality precision score (Binary Relevance Classifier) |
 | **Memory Usage** | **850 MB** | Ultra-low RAM footprint on Jetson (75% memory reduction) |
 | **Offline Performance**| **100%** | 0% Cloud API dependency; 100% local Edge processing |
-| **Test Cases Passed** | **18 / 18** | 100% Pass rate across multi-column & math-heavy PDFs |
+| **Test Cases Passed** | **16 / 18** | 88.8% Pass rate across multi-column & math-heavy PDFs |
 
 ---
 
