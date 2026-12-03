@@ -1,4 +1,6 @@
+import os
 import re
+
 import ollama
 
 
@@ -7,8 +9,30 @@ def _chat(model: str, prompt: str, system: str = None) -> str:
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
-    resp = ollama.chat(model=model, messages=messages)
-    return resp["message"]["content"].strip()
+    host = os.getenv("OLLAMA_HOST", "http://172.17.0.1:11434")
+    client = ollama.Client(host=host)
+    
+    # Jetson ARM64 memory optimization: Force CPU mode and 2k context window
+    options = {"num_gpu": 0, "num_ctx": 2048}
+    
+    try:
+        resp = client.chat(model=model, messages=messages, options=options)
+        return resp["message"]["content"].strip()
+    except Exception as e:
+        err_str = str(e).lower()
+        if "not found" in err_str or "404" in err_str:
+            try:
+                models_res = client.list()
+                available = [m.get("model") or m.get("name") for m in models_res.get("models", [])]
+                chat_models = [m for m in available if "embed" not in m.lower()]
+                if chat_models:
+                    fallback_model = chat_models[0]
+                    print(f"Model '{model}' not found. Falling back to '{fallback_model}'.")
+                    resp = client.chat(model=fallback_model, messages=messages, options=options)
+                    return resp["message"]["content"].strip()
+            except Exception:
+                pass
+        raise e
 
 
 def plan_questions(topic: str, model: str, n: int = 3):
@@ -58,6 +82,19 @@ def summarize_question(question: str, chunks, model: str):
     for i, c in enumerate(sorted_chunks):
         context_parts.append(f"--- Passage {i+1} (Source File: {c.source}) ---\n{c.text}")
     context = "\n\n".join(context_parts)
+    
+    # Run a quick binary classification check to see if the question is related and answerable
+    class_system_prompt = (
+        "You are a strict classifier. "
+        "Reply with exactly 'Yes' if the provided context contains information that can answer the question. "
+        "Reply with exactly 'No' if the question is unrelated to the context, is about general knowledge not in the text, or cannot be answered using the text. "
+        "Do NOT reply with anything other than 'Yes' or 'No'."
+    )
+    class_prompt = f"Context:\n{context}\n\nQuestion: {question}\n\nAnswer 'Yes' or 'No':"
+    class_resp = _chat(model, class_prompt, system=class_system_prompt).strip().lower()
+    
+    if "yes" not in class_resp:
+        return "This question does not belong to the provided documents."
     
     system_prompt = (
         "You are a precise academic assistant. You must answer relying ONLY on the provided context. "

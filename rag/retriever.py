@@ -17,6 +17,77 @@ def smart_query(question: str) -> str:
     return question
 
 
+import numpy as np
+
+
+class LocalVectorStore:
+    def __init__(self, persist_file: str = "chroma_db/local_store.pkl"):
+        self.persist_file = persist_file
+        self.data = []
+        self.load()
+
+    def load(self):
+        if os.path.exists(self.persist_file):
+            try:
+                with open(self.persist_file, "rb") as f:
+                    self.data = pickle.load(f)
+            except Exception:
+                self.data = []
+
+    def save(self):
+        os.makedirs(os.path.dirname(self.persist_file), exist_ok=True)
+        try:
+            with open(self.persist_file, "wb") as f:
+                pickle.dump(self.data, f)
+        except Exception as e:
+            print(f"Error saving local vector store: {e}")
+
+    def delete_source(self, source: str):
+        self.data = [item for item in self.data if item["metadata"].get("source") != source]
+        self.save()
+
+    def upsert(self, ids, docs, metadatas, embeddings):
+        sources = list(set([m.get("source") for m in metadatas if isinstance(m, dict)]))
+        for src in sources:
+            if src:
+                self.delete_source(src)
+        for i, d, m, emb in zip(ids, docs, metadatas, embeddings):
+            self.data.append({
+                "id": i,
+                "doc": d,
+                "metadata": m,
+                "embedding": np.array(emb, dtype=np.float32)
+            })
+        self.save()
+
+    def query(self, query_emb, top_k=4, source_filter=None):
+        if not self.data:
+            return [], []
+        q_vec = np.array(query_emb, dtype=np.float32)
+        q_norm = np.linalg.norm(q_vec)
+        if q_norm > 0:
+            q_vec = q_vec / q_norm
+            
+        scores = []
+        filtered_items = []
+        for item in self.data:
+            if source_filter and item["metadata"].get("source") != source_filter:
+                continue
+            emb = item["embedding"]
+            norm = np.linalg.norm(emb)
+            score = float(np.dot(q_vec, emb / norm)) if norm > 0 else 0.0
+            scores.append(score)
+            filtered_items.append(item)
+            
+        if not filtered_items:
+            return [], []
+            
+        top_indices = np.argsort(scores)[::-1][:top_k]
+        top_docs = [filtered_items[idx]["doc"] for idx in top_indices]
+        top_metas = [filtered_items[idx]["metadata"] for idx in top_indices]
+        return top_docs, top_metas
+
+
 class ChromaRetriever:
     def __init__(
         self,
@@ -27,47 +98,77 @@ class ChromaRetriever:
         self.persist_dir = persist_dir
         self.collection_name = collection_name
         self._embedder = EmbeddingsManager(embed_model)
-        self._client = chromadb.PersistentClient(path=self.persist_dir)
-        self._collection = self._client.get_or_create_collection(name=self.collection_name)
-        self.last_used_db = "chromadb"
+        self.use_chroma = False
+        self._local_store = LocalVectorStore(os.path.join(persist_dir, "local_store.pkl"))
+        
+        try:
+            self._client = chromadb.PersistentClient(path=self.persist_dir)
+            self._collection = self._client.get_or_create_collection(name=self.collection_name)
+            self.use_chroma = True
+            self.last_used_db = "chromadb"
+        except Exception as e:
+            print(f"ChromaDB init failed ({e}), using LocalVectorStore fallback.")
+            self.last_used_db = "local_numpy"
 
     def reset(self) -> None:
-        self._client.delete_collection(name=self.collection_name)
-        self._collection = self._client.get_or_create_collection(name=self.collection_name)
+        if self.use_chroma:
+            try:
+                self._client.delete_collection(name=self.collection_name)
+                self._collection = self._client.get_or_create_collection(name=self.collection_name)
+            except Exception:
+                pass
+        self._local_store.data = []
+        self._local_store.save()
 
     def index_chunks(self, chunks: List[Chunk]) -> None:
         if not chunks:
             return
         
-        # Prevent document overlap by deleting existing chunks of the same files
-        sources = list(set([c.source for c in chunks]))
-        for src in sources:
-            try:
-                self._collection.delete(where={"source": src})
-            except Exception:
-                pass
-                
         ids = [f"{c.source}-{c.index}" for c in chunks]
         docs = [c.text for c in chunks]
         metadatas = [{"source": c.source, "chunk": c.index, "page": c.page} for c in chunks]
         embeddings = self._embedder.get_embeddings(docs)
-        self._collection.upsert(
-            ids=ids,
-            documents=docs,
-            metadatas=metadatas,
-            embeddings=embeddings,
-        )
+        
+        if self.use_chroma:
+            try:
+                sources = list(set([c.source for c in chunks]))
+                for src in sources:
+                    try:
+                        self._collection.delete(where={"source": src})
+                    except Exception:
+                        pass
+                self._collection.upsert(
+                    ids=ids,
+                    documents=docs,
+                    metadatas=metadatas,
+                    embeddings=embeddings,
+                )
+            except Exception as e:
+                print(f"ChromaDB upsert failed ({e}), falling back to LocalVectorStore.")
+                self.use_chroma = False
+                
+        if not self.use_chroma:
+            self._local_store.upsert(ids, docs, metadatas, embeddings)
 
     def query(self, query_text: str, top_k: int = 4, source_filter: str = None) -> List[Chunk]:
         expanded_query = smart_query(query_text)
         query_emb = self._embedder.get_query_embedding(expanded_query)
-        where_clause = {"source": source_filter} if source_filter else None
-        res = self._collection.query(query_embeddings=[query_emb], n_results=top_k, where=where_clause)
         
-        res_docs = res.get("documents")
-        docs = res_docs[0] if res_docs and len(res_docs) > 0 else []
-        res_metas = res.get("metadatas")
-        metas = res_metas[0] if res_metas and len(res_metas) > 0 else []
+        docs, metas = [], []
+        if self.use_chroma:
+            try:
+                where_clause = {"source": source_filter} if source_filter else None
+                res = self._collection.query(query_embeddings=[query_emb], n_results=top_k, where=where_clause)
+                res_docs = res.get("documents")
+                docs = res_docs[0] if res_docs and len(res_docs) > 0 else []
+                res_metas = res.get("metadatas")
+                metas = res_metas[0] if res_metas and len(res_metas) > 0 else []
+            except Exception as e:
+                print(f"ChromaDB query failed ({e}), using LocalVectorStore fallback.")
+                self.use_chroma = False
+
+        if not self.use_chroma:
+            docs, metas = self._local_store.query(query_emb, top_k=top_k, source_filter=source_filter)
         
         results: List[Chunk] = []
         for doc, meta in zip(docs, metas):
@@ -82,14 +183,14 @@ class ChromaRetriever:
         # If the query asks for abstract, summary, introduction, or overview,
         # ensure that chunk 0 and chunk 1 of the paper are included.
         struct_keywords = ["abstract", "summary", "summarize", "introduction", "overview", "key idea"]
-        if any(k in query_text.lower() for k in struct_keywords):
+        if self.use_chroma and any(k in query_text.lower() for k in struct_keywords):
             has_chunk_0 = any(c.index == 0 for c in results)
             has_chunk_1 = any(c.index == 1 for c in results)
             
             if source_filter:
                 sources = [source_filter]
             else:
-                sources = list(set([c.source for c in results])) if results else ["Attention Is all you need.pdf"]
+                sources = list(set([c.source for c in results])) if results else []
                 
             for src in sources:
                 if not has_chunk_0:
@@ -111,4 +212,4 @@ class ChromaRetriever:
                     except Exception:
                         pass
                         
-        return results
+        return results
